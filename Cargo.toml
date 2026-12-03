@@ -1,0 +1,31 @@
+[package]
+name = "pes17"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+flate2 = "1"
+socket2 = "0.5"
+serde_json = { version = "1", features = ["preserve_order"] }
+md-5 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+base64 = "0.22"
+
+[[bin]]
+name = "kps_relay"
+path = "src/bin/kps_relay.rs"
+
+[[bin]]
+name = "pes17_server"
+path = "src/bin/pes17_server.rs"
+
+[[bin]]
+name = "pes17_lan"
+path = "src/bin/pes17_lan.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
