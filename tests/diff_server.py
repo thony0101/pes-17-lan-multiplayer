@@ -21,7 +21,7 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GAME = os.path.abspath(os.path.join(HERE, "..", ".."))
+GAME = os.path.abspath(os.path.join(HERE, "..", "python"))
 sys.path.insert(0, GAME)
 import ncl_proto as N  # noqa: E402
 

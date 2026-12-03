@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RELAY_DIR = os.path.join(HERE, "..", "..", "relay")
+RELAY_DIR = os.path.join(HERE, "..", "python", "relay")
 sys.path.insert(0, RELAY_DIR)
 import kps_relay as R      # noqa: E402
 import kps_lltcp as LL     # noqa: E402

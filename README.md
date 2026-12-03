@@ -6,6 +6,11 @@ PES 2017's official online servers are no longer running. This project emulates 
 
 > This is an unofficial fan project. It is not affiliated with or endorsed by Konami. You need your own legitimate copy of Pro Evolution Soccer 2017. No game files are included in this repository.
 
+This repository has two implementations:
+
+- **Rust (main):** the crate at the root. It builds a single static Windows exe with no runtime dependencies. Players should use this one.
+- **Python (original):** in [`python/`](python/). The first working version. It is kept as the reference that the Rust code is tested against, and it can still be run directly with Python 3.
+
 ## Features
 
 - Friendly matches and Friendly Lobby rooms over LAN.
@@ -153,7 +158,7 @@ cargo test
 
 The relay's key-exchange captures can also be checked directly with `kps_relay --replay-captures`.
 
-Differential tests compare this Rust code against the original Python implementation, which is not part of this repository. They replay real recorded traffic from the game and check that every reply matches:
+Differential tests compare the Rust code against the Python version in `python/`. They replay real recorded traffic from the game and check that every reply matches:
 
 - `tests/diff_relay.py`: drives the relay through scripted sessions (key exchange, routing, acknowledgements, resends, keep-alives, idle drop) and compares every outgoing datagram and log line. Usage: `python3 tests/diff_relay.py path/to/kps_relay`.
 - `tests/diff_server.py`: replays recorded client requests against both servers and compares replies, server pushes, HTTP and STUN answers. Usage: `python3 tests/diff_server.py RUST_SERVER_BIN LOG [LOG...]`.
@@ -163,7 +168,7 @@ Results reported for the current code:
 - Relay: 1662 events, 0 mismatches.
 - Server: about 5200 real requests, 0 mismatches.
 
-The test scripts expect the original Python tree to sit next to this crate, so they will not run from a fresh clone alone.
+The relay test needs only Python 3. The server test needs a server log (`pes17_server.log`) recorded from real game sessions; the logs are not included in the repository.
 
 ## Usage quickstart
 
@@ -179,6 +184,24 @@ Requirements and tips:
 - The PCs must be on the same LAN. If discovery fails, the joining app asks you to press Enter to search again or type the host's IP. You can also pass the IP up front with `--ip`.
 - Logs are written next to the server (`pes17_server.log`) and the relay (`relay/relay.log`).
 
+## Python version
+
+The original implementation lives in `python/` and needs only Python 3 (standard library).
+
+| Path | Purpose |
+|---|---|
+| `python/pes17_gate_server.py` | The server: gate, account and menu protocols, HTTP and STUN. Reads `lan.ini` (and optional `proto_opt.json`) from its own folder, or from `PES17_BASE` if set. |
+| `python/ncl_proto.py`, `bf_tables.py`, `pes17_schema.py`, `pes17_schema.json` | Protocol framing, Blowfish tables and the reply schema. |
+| `python/relay/kps_relay.py` | The team-match UDP relay (`--port 10010 --verbose`; `--replay-captures` to self-check). See `python/relay/README_RELAY.md`. |
+| `python/lan_app/pes17_lan_app.py` | The earlier one-click app (Host/Join menu). `build.sh` packs it into a Windows exe with PyInstaller under Wine. |
+
+Running it on the host PC (from the game folder, with `lan.ini` set to the host's LAN IP):
+
+```
+python pes17_gate_server.py
+python relay/kps_relay.py --port 10010
+```
+
 ## Repository layout
 
 ```
@@ -190,7 +213,8 @@ src/                library modules and entry points (src/bin/)
 src/lan.ini         default configuration, embedded into the app
 src/dinput8.dll     game-side DLL, embedded and copied by the app
 src/pes17_schema.json  reply schema used by schema.rs
-tests/              differential tests against the Python original
+tests/              differential tests (Rust vs Python)
+python/             original Python server, relay and app
 ```
 
 ## License
